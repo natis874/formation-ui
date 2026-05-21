@@ -1,0 +1,64 @@
+<div class="dashboard-container">
+
+  <div class="card upload-card">
+    <h3>Outils formation</h3>
+    <div class="upload-actions">
+      <label for="fileInput">A partir d'un CV (DOCX, PDF) : </label>
+      <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".pdf,.docx" />
+      <button [disabled]="!selectedFile || isLoading" (click)="analyzeCV()" class="btn-generate">
+        {{ isLoading ? 'Analyse IA...' : 'Générer' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card result-card" *ngIf="isAnalyzed">
+
+    <div class="tabs-header">
+      <button *ngFor="let cat of categories"
+              [class.active]="activeTab === cat"
+              (click)="changeTab(cat)">
+        {{ cat }}
+      </button>
+    </div>
+
+    <div class="tab-content">
+      <p *ngIf="skillsByCategory[activeTab].length === 0" class="no-data">
+        Aucune compétence détectée pour la catégorie {{ activeTab }}.
+      </p>
+
+      <table *ngIf="skillsByCategory[activeTab].length > 0">
+        <thead>
+        <tr>
+          <th>Compétence</th>
+          <th>Niveau estimé</th>
+          <th>Niveau évalué</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let skill of skillsByCategory[activeTab]">
+          <td class="skill-name">- {{ skill.name }}</td>
+          <td>
+            <select [(ngModel)]="skill.selfLevel" class="select-level">
+              <option [ngValue]="undefined" disabled selected>...</option>
+              <option [ngValue]="1">1 - Débutant</option>
+              <option [ngValue]="2">2 - Intermédiaire</option>
+              <option [ngValue]="3">3 - Compétent</option>
+              <option [ngValue]="4">4 - Avancé</option>
+              <option [ngValue]="5">5 - Expert</option>
+            </select>
+          </td>
+          <td>
+            <button class="btn-ia-eval">Evaluation IA ➔</button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn-secondary">Rapport graphique</button>
+      <button class="btn-secondary">Rapport textuel</button>
+    </div>
+
+  </div>
+</div>
